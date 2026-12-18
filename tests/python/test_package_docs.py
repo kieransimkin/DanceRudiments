@@ -28,7 +28,7 @@ class PackageDocumentationTests(unittest.TestCase):
             'package/examples/bindings/python/quickstart.py': b'# test example',
             **{'package/docs/images/'+name: b'PNG fixture' for name in check.IMAGES},
             **{'package/docs/branding/'+name: link for name in check.BRANDING},
-            'package/package.json': json.dumps({'homepage':check.PROJECT_URL}).encode(),
+            'package/package.json': json.dumps({'homepage':check.PROJECT_URL, 'author': {'url': check.MUSIC_URL}}).encode(),
         }
 
     def check_zip(self, files, suffix='.zip'):
