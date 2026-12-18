@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "dancerudiments"
-version = "0.4.11"
+version = "0.4.12"
 description = "Deterministic rhythmic position functions with C++, Python, TypeScript/WASM and C# bindings. https://kieransimkin.co.uk/my-songs/"
 readme = "README.md"
 license = "MIT AND BSD-3-Clause AND CC0-1.0 AND CC-BY-4.0"
@@ -28,7 +28,7 @@ motion-import = ["numpy>=1.23,<3"]
 [project.urls]
 "DanceFlow ecosystem" = "https://kieransimkin.co.uk/danceflow/"
 "Music / My Songs" = "https://kieransimkin.co.uk/my-songs/"
-Homepage = "https://github.com/kieransimkin/DanceRudiments"
+Homepage = "https://kieransimkin.co.uk/danceflow/dancerudiments/"
 Repository = "https://github.com/kieransimkin/DanceRudiments"
 Issues = "https://github.com/kieransimkin/DanceRudiments/issues"
 

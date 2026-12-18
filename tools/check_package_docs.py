@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import tarfile
 import zipfile
 
+PROJECT_URL = 'https://kieransimkin.co.uk/danceflow/dancerudiments/'
 MUSIC_URL = 'https://kieransimkin.co.uk/my-songs/'
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = ('visualizer-amen-desktop.png', 'visualizer-midi-score.png', 'visualizer-mobile.png')
@@ -51,8 +52,8 @@ def check_source(root: Path = ROOT) -> None:
                  'packaging/CPP_BINARY_README.md', 'docs/bindings.md'):
         require_link((root / name).read_text(encoding='utf-8'), name)
     package = json.loads((root / 'package.json').read_text(encoding='utf-8'))
-    if package['homepage'] != MUSIC_URL or package['author']['url'] != MUSIC_URL:
-        raise ValueError('npm author/homepage differ from the canonical music URL')
+    if package['homepage'] != PROJECT_URL or package['author']['url'] != MUSIC_URL:
+        raise ValueError('npm project homepage or author music URL is incorrect')
     require_link(package['description'], 'npm description')
     check_source_readmes(root)
     for image in IMAGES:

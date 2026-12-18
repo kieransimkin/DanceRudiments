@@ -65,7 +65,7 @@ class PackagingTests(unittest.TestCase):
         root=ET.Element('package',xmlns='http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd')
         meta=ET.SubElement(root,'metadata')
         for k,v in dict(id='DanceRudiments',version=package.version(),authors='Kieran Simkin',
-                        readme='README.md',description='Music: '+package.MUSIC_URL,projectUrl=package.MUSIC_URL).items():
+                        readme='README.md',description='Music: '+package.MUSIC_URL,projectUrl=package.PROJECT_URL).items():
             ET.SubElement(meta,k).text=v
         ET.SubElement(meta,'repository',type='git',url=package.REPOSITORY,commit=COMMIT)
         members['DanceRudiments.nuspec']=ET.tostring(root)

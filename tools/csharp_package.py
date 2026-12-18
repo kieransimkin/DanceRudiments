@@ -20,6 +20,7 @@ from io import BytesIO
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / 'bindings/csharp/DanceRudiments/DanceRudiments.csproj'
+PROJECT_URL = 'https://kieransimkin.co.uk/danceflow/dancerudiments/'
 MUSIC_URL = 'https://kieransimkin.co.uk/my-songs/'
 REPOSITORY = 'https://github.com/kieransimkin/DanceRudiments'
 PLATFORMS = json.loads((ROOT / 'bindings/csharp/platforms.json').read_text(encoding='utf-8'))['include']
@@ -37,9 +38,10 @@ def check_source() -> None:
     project = ET.parse(PROJECT)
     if project.findtext('./PropertyGroup/PackageId') != 'DanceRudiments':
         raise ValueError('Unexpected NuGet package ID')
-    for tag in ('Description', 'PackageProjectUrl'):
-        if MUSIC_URL not in (project.findtext('./PropertyGroup/' + tag) or ''):
-            raise ValueError(f'C# {tag} is missing the author music URL')
+    if project.findtext('./PropertyGroup/PackageProjectUrl') != PROJECT_URL:
+        raise ValueError('C# package homepage mismatch')
+    if MUSIC_URL not in (project.findtext('./PropertyGroup/Description') or ''):
+        raise ValueError('C# description is missing the author music URL')
     for name in ('bindings/csharp/README.md', 'docs/csharp.md', 'examples/bindings/csharp/Program.cs'):
         if MUSIC_URL not in (ROOT / name).read_text(encoding='utf-8'):
             raise ValueError('Missing author link: ' + name)
@@ -171,7 +173,7 @@ def check_archive(path: Path, commit: str | None = None) -> None:
         def text(tag):return metadata.findtext('{*}'+tag) or ''
         if text('id')!='DanceRudiments' or text('version')!=version():raise ValueError('NuGet identity mismatch')
         if text('readme')!='README.md' or text('authors')!='Kieran Simkin':raise ValueError('NuGet README/author mismatch')
-        if text('projectUrl')!=MUSIC_URL or MUSIC_URL not in text('description'):raise ValueError('NuGet music URL missing')
+        if text('projectUrl')!=PROJECT_URL or MUSIC_URL not in text('description'):raise ValueError('NuGet project or author URL mismatch')
         repository=metadata.find('{*}repository')
         if repository is None or repository.get('url')!=REPOSITORY:raise ValueError('Missing repository association')
         if not re.fullmatch('[0-9a-f]{40}', repository.get('commit') or ''):raise ValueError('Missing full package source commit')

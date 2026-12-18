@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.12 - 2026-12-18
+
+- Link the package homepage to the dedicated project guide.
+
 ## 0.4.11
 
 - Share an in-flight character preparation when selecting a source and immediately

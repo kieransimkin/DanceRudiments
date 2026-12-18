@@ -2,11 +2,11 @@
   <!-- Kieran Simkin / DanceFlow: https://kieransimkin.co.uk/my-songs/ -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
-    <Version>0.4.11</Version>
+    <Version>0.4.12</Version>
     <PackageId>DanceRudiments</PackageId>
     <Authors>Kieran Simkin</Authors>
     <Description>Deterministic rhythmic position functions with native C# bindings. Music: https://kieransimkin.co.uk/my-songs/</Description>
-    <PackageProjectUrl>https://kieransimkin.co.uk/my-songs/</PackageProjectUrl>
+    <PackageProjectUrl>https://kieransimkin.co.uk/danceflow/dancerudiments/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/kieransimkin/DanceRudiments</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT AND BSD-3-Clause AND CC0-1.0 AND CC-BY-4.0</PackageLicenseExpression>
