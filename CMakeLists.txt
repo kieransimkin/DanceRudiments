@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
-project(DanceRudiments VERSION 0.4.11
+project(DanceRudiments VERSION 0.4.12
   DESCRIPTION "Deterministic rhythmic position functions for DanceFlow. Music: https://kieransimkin.co.uk/my-songs/"
-  HOMEPAGE_URL "https://kieransimkin.co.uk/my-songs/"
+  HOMEPAGE_URL "https://kieransimkin.co.uk/danceflow/dancerudiments/"
   LANGUAGES CXX)
 
 option(DANCERUDIMENTS_INSTALL_RIG_MOTION_EXAMPLES "Install large optional rig-motion demo assets" ON)

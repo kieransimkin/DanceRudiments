@@ -28,7 +28,7 @@ class PackageDocumentationTests(unittest.TestCase):
             'package/examples/bindings/python/quickstart.py': b'# test example',
             **{'package/docs/images/'+name: b'PNG fixture' for name in check.IMAGES},
             **{'package/docs/branding/'+name: link for name in check.BRANDING},
-            'package/package.json': json.dumps({'homepage':check.MUSIC_URL}).encode(),
+            'package/package.json': json.dumps({'homepage':check.PROJECT_URL}).encode(),
         }
 
     def check_zip(self, files, suffix='.zip'):
@@ -46,7 +46,7 @@ class PackageDocumentationTests(unittest.TestCase):
             'pyproject.toml', 'package-lock.json', 'CMakeLists.txt',
             'conanfile.py', 'packaging/CPP_BINARY_README.md')})
         files['package.json'] = json.dumps({
-            'homepage': check.MUSIC_URL,
+            'homepage': check.PROJECT_URL,
             'author': {'url': check.MUSIC_URL},
             'description': 'Synthetic package '+check.MUSIC_URL,
         }).encode()
