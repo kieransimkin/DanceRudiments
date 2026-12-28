@@ -197,7 +197,12 @@ this tool, waits for all six main workflows, and creates a fresh tag only after
 success. Existing tag workflows publish Python wheels/sdist, TypeScript/WASM,
 C++ archives, the release visualizer and C#/NuGet, with the optional Conan upload
 retained. PyPI, scoped npm and NuGet version visibility are verified before StemLab
-is released. Retain matching third-party licences and release assets.
+is released. Registry upload and exact NuGet payload verification are separate
+CI steps, with attempt/elapsed/HTTP diagnostics during public indexing. Release
+attachment waits and live Pages asset verification also report progress. A
+verification timeout is not evidence that publication succeeded; inspect the
+original run and retry the existing validated release as appropriate. Retain
+matching third-party licences and release assets.
 
 ### Windows checksum regression
 

@@ -224,20 +224,34 @@ def verify_published(path: Path, feed: str, published_version: str | None = None
     url=f'https://api.nuget.org/v3-flatcontainer/dancerudiments/{published_version}/dancerudiments.{published_version}.nupkg'
     with zipfile.ZipFile(path) as local:
         expected={n:sha256(local.read(n)).digest() for n in local.namelist() if n!='.signature.p7s'}
+    started=time.monotonic()
     last=None
-    for attempt in range(attempts):
+    for attempt in range(1,attempts+1):
+        elapsed=time.monotonic()-started
+        print(f'NuGet.org {published_version}: verification attempt {attempt}/{attempts} '
+              f'({elapsed:.1f}s elapsed); downloading indexed package',file=sys.stderr,flush=True)
         try:
             with urllib.request.urlopen(url,timeout=60) as response: data=response.read(256*1024*1024+1)
             if len(data)>256*1024*1024:raise ValueError('Published package exceeds verification size limit')
+            print(f'NuGet.org {published_version}: downloaded {len(data)} bytes; comparing package members',
+                  file=sys.stderr,flush=True)
             with zipfile.ZipFile(BytesIO(data)) as remote:
                 actual={n:sha256(remote.read(n)).digest() for n in remote.namelist() if n!='.signature.p7s'}
             if expected!=actual:raise ValueError('Published package payload differs; refusing to treat a different same-version upload as success')
-            print('NuGet.org download matches every non-signature package member');return
+            print('NuGet.org download matches every non-signature package member',flush=True);return
         except (urllib.error.URLError,zipfile.BadZipFile) as error:
-            last=error
-            if attempt+1<attempts:time.sleep(delay_seconds)
-    waited=max(0, attempts-1)*delay_seconds
-    raise RuntimeError(f'NuGet.org accepted the upload but indexing did not complete after about {waited} seconds: {last}')
+            if isinstance(error,urllib.error.HTTPError):
+                last=f'HTTP {error.code}'
+            else:
+                last=type(error).__name__
+            elapsed=time.monotonic()-started
+            print(f'NuGet.org {published_version}: {last} ({elapsed:.1f}s elapsed); '
+                  + (f'retrying in {delay_seconds}s' if attempt<attempts else 'retry limit reached'),
+                  file=sys.stderr,flush=True)
+            if attempt<attempts:time.sleep(delay_seconds)
+    elapsed=time.monotonic()-started
+    raise RuntimeError(f'NuGet.org {published_version}: public package verification did not complete '
+                       f'after {attempts} attempts ({elapsed:.1f}s elapsed): {last}')
 
 
 def main() -> None:
@@ -250,7 +264,7 @@ def main() -> None:
     s=sub.add_parser('reference');s.add_argument('--exporter',type=Path,required=True);s.add_argument('--output',type=Path,required=True)
     s=sub.add_parser('pack');s.add_argument('--native',type=Path,required=True);s.add_argument('--output',type=Path,required=True);s.add_argument('--commit',required=True)
     s=sub.add_parser('check');s.add_argument('package',type=Path);s.add_argument('--commit')
-    s=sub.add_parser('verify-published');s.add_argument('package',type=Path);s.add_argument('--feed',default='nuget.org')
+    s=sub.add_parser('verify-published');s.add_argument('package',type=Path);s.add_argument('--feed',default='nuget.org');s.add_argument('--version')
     a=p.parse_args()
     try:
         if a.command=='version':print(version())
@@ -262,7 +276,7 @@ def main() -> None:
         elif a.command=='reference':native_reference(a.exporter,a.output)
         elif a.command=='pack':pack(a.native,a.output,a.commit)
         elif a.command=='check':check_archive(a.package,a.commit)
-        elif a.command=='verify-published':verify_published(a.package,a.feed)
+        elif a.command=='verify-published':verify_published(a.package,a.feed,a.version)
     except (OSError,ValueError,KeyError,ET.ParseError,subprocess.CalledProcessError,RuntimeError,zipfile.BadZipFile) as error:
         p.exit(1,str(error)+'\n')
 if __name__=='__main__':main()

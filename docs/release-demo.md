@@ -143,6 +143,11 @@ itself. Precompressed `.json.gz` files must have identity content encoding;
 HTTP decompression must not silently change the bytes the browser loader
 hashes. `.nojekyll` is deployment metadata and need not have a public URL.
 
+The live verifier logs the attempt number, current asset, elapsed time and HTTP
+status/error class on retries to stderr. The release attachment workflow also
+reports each wait for the tag-preflight release. Neither changes the exact
+manifest or immutable attachment acceptance gates.
+
 The `deployed-pages-verification` artifact records this separate live check. A
 successful source test, browser run, upload or deployment action alone is not
 reported as a verified live site. See GitHub's

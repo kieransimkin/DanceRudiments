@@ -14,6 +14,7 @@ import re
 import shutil
 import tempfile
 import time
+import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urljoin, urlsplit
 from urllib.request import Request, urlopen
@@ -229,11 +230,17 @@ def verify(base_url, manifest_path, report_path=None, attempts=1, retry_seconds=
     files += [dict(path='site-manifest.json', byte_length=len(manifest_bytes), sha256=sha256(manifest_bytes).hexdigest())]
     if len(files) > 2048 or sum(item['byte_length'] for item in files) > MAX_SITE_BYTES:
         raise ValueError('Manifest exceeds the bounded site size')
+    started = time.monotonic()
     for attempt in range(attempts):
+        print(f'Pages {manifest["version"]}: verification attempt {attempt + 1}/{attempts}; '
+              f'{len(files)} files ({time.monotonic() - started:.1f}s elapsed)', file=sys.stderr, flush=True)
+        relative = '<manifest>'
         try:
             verified = []
-            for item in files:
+            for number, item in enumerate(files, 1):
                 relative = safe_relative(item['path'])
+                print(f'Pages: checking {number}/{len(files)} {relative!r} '
+                      f'({time.monotonic() - started:.1f}s elapsed)', file=sys.stderr, flush=True)
                 route = {'index.html': '', 'meshes/index.html': 'meshes/'}.get(relative, relative)
                 request = Request(urljoin(base_url, quote(route, safe='/')),
                                   headers={'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity',
@@ -260,7 +267,11 @@ def verify(base_url, manifest_path, report_path=None, attempts=1, retry_seconds=
                 preflight(report.parent)
                 write_json(report, result)
             return result
-        except (ValueError, HTTPError, URLError, OSError):
+        except (ValueError, HTTPError, URLError, OSError) as exc:
+            reason = f'HTTP {exc.code}' if isinstance(exc, HTTPError) else type(exc).__name__
+            print(f'Pages: {relative!r}: {reason} ({time.monotonic() - started:.1f}s elapsed); '
+                  + (f'retrying in {retry_seconds}s' if attempt + 1 < attempts else 'retry limit reached'),
+                  file=sys.stderr, flush=True)
             if attempt + 1 == attempts:
                 raise
             time.sleep(retry_seconds)

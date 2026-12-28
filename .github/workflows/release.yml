@@ -197,6 +197,7 @@ jobs:
         shell: bash
         run: |
           for attempt in {1..60}; do
+            echo "Waiting for GitHub Release $GITHUB_REF_NAME (attempt $attempt/60)"
             gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && exit 0
             sleep 2
           done

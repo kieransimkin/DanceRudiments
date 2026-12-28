@@ -1,6 +1,8 @@
 """Focused immutable site assembly/integrity tests; no downloaded media."""
 from functools import partial
 import errno
+import contextlib
+from urllib.error import HTTPError
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import io
@@ -153,6 +155,36 @@ class ReleasePagesTests(unittest.TestCase):
         (self.site / 'meshes/recording.wasm').write_bytes(b'wrong deployed bytes')
         with self.assertRaisesRegex(ValueError, 'Deployed'):
             pages.verify(url, self.site / 'site-manifest.json')
+
+
+    def test_live_verification_reports_retries_and_current_asset(self):
+        self.seal()
+        calls = []
+        class FakeResponse(io.BytesIO):
+            status = 200
+            headers = {}
+        def response(request, timeout):
+            calls.append(request.full_url)
+            if len(calls) == 1:
+                raise HTTPError(request.full_url, 404, 'Not Found', {}, None)
+            relative = urlsplit(request.full_url).path.removeprefix('/')
+            if not relative or relative.endswith('/'):
+                relative += 'index.html'
+            return FakeResponse((self.site / relative).read_bytes())
+        progress = io.StringIO()
+        with patch.object(pages, 'urlopen', side_effect=response), \
+                patch.object(pages.time, 'sleep') as sleep, \
+                contextlib.redirect_stderr(progress):
+            result = pages.verify('https://example.invalid/', self.site / 'site-manifest.json',
+                                  attempts=2, retry_seconds=5)
+        self.assertEqual(result['status'], 'PASS')
+        sleep.assert_called_once_with(5)
+        output = progress.getvalue()
+        self.assertIn('verification attempt 1/2', output)
+        self.assertIn('HTTP 404', output)
+        self.assertIn('retrying in 5s', output)
+        self.assertIn('verification attempt 2/2', output)
+        self.assertIn('site-manifest.json', output)
 
     def test_precompressed_asset_rejects_browser_transport_decompression(self):
         (self.site / 'meshes/motion.json.gz').write_bytes(b'original stored gzip bytes')
