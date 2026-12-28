@@ -210,7 +210,7 @@ jobs:
         id: nuget-login
         with:
           user: ${{ secrets.NUGET_USER || vars.NUGET_USER }}
-      - name: Publish to NuGet.org, including managed symbols
+      - name: Upload to NuGet.org, including managed symbols
         shell: bash
         env:
           NUGET_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
@@ -218,7 +218,12 @@ jobs:
         run: |
           python tools/csharp_package.py check "artifacts/nuget/DanceRudiments.$BINDING_VERSION.nupkg" --commit "$GITHUB_SHA"
           dotnet nuget push "artifacts/nuget/DanceRudiments.$BINDING_VERSION.nupkg" --api-key "$NUGET_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
-          python tools/csharp_package.py verify-published "artifacts/nuget/DanceRudiments.$BINDING_VERSION.nupkg"
+      - name: Wait for public NuGet indexing and verify exact package payload
+        shell: bash
+        env:
+          BINDING_VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          python -u tools/csharp_package.py verify-published "artifacts/nuget/DanceRudiments.$BINDING_VERSION.nupkg" --version "$BINDING_VERSION"
 
   publish-github-packages:
     needs: [validate, pack, consume]
@@ -279,6 +284,7 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           for attempt in {1..60}; do
+            echo "Waiting for GitHub Release $RELEASE_TAG (attempt $attempt/60)"
             gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1 && break
             if [ "$attempt" = 60 ]; then
               echo "::error::GitHub Release $RELEASE_TAG was not created by release-tag.yml"
