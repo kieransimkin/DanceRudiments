@@ -831,6 +831,8 @@ for retrying an already built site without rebuilding its immutable release asse
 
 The additional `.github/workflows/csharp.yml` builds the shared C ABI and C# wrapper, tests actual installed NuGet packages, and publishes .NET packages only for release tags. Its NuGet.org setup is documented in [the C# guide](docs/csharp.md).
 
+Release workflows report each wait for GitHub Release creation. NuGet upload and public payload verification are separate steps; the verifier reports each attempt, HTTP failure status when available, elapsed time and next retry. Live Pages verification reports each asset and retry. Progress goes to stderr so machine-readable stdout remains usable.
+
 `.github/workflows/ci.yml` builds and tests the C++ core on Linux, Windows, and macOS; builds and imports the Python package; compiles/tests the TypeScript and browser runtime; and creates a Conan package on every push to `main` and every pull request.
 
 **A pushed `vMAJOR.MINOR.PATCH` tag is the CD trigger.** Use the release helper so all five version locations stay in sync:
