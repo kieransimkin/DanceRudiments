@@ -225,7 +225,10 @@ After successful native, managed and installed-package tests:
   workflow downloads the indexed package and compares payload members, allowing
   NuGet.org's added repository signature rather than assuming ZIP bytes remain
   identical. Indexing can take several minutes; verification waits for up to about
-  15 minutes of transient CDN/indexing responses before failing. A payload mismatch
+  15 minutes of retry delays plus network request time before failing. Upload and
+  public verification are separate workflow steps. Every verification attempt
+  prints elapsed time, download/compare stage, HTTP status or error class, and
+  the next retry delay to stderr. A payload mismatch
   still fails immediately. If NuGet indexing outlives the release job, run the
   manual **Verify NuGet publication** workflow for that already-published version;
   it verifies the release asset without attempting another upload.
